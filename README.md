@@ -46,8 +46,34 @@ Importeer de GitHub-repo in Vercel en zet twee environment variables:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
-## Volgende stap (stap 2)
+## Stap 2: aanbiedingen, matcher en seintje-mail
 
-1. Ophalers per keten (`ingest/promotions/jumbo.py`, `ah.py`, `kruidvat.py`), dagelijks via GitHub Actions → tabel `promotions`.
-2. Matcher (Edge Function + `pg_cron`): exacte match op product, soort-match op zoekwoorden + prijs per eenheid; twijfel naar beheer-inbox; bron ouder dan 48 uur = geen meldingen.
-3. Wekelijkse e-mail via Resend; `notifications_sent` voorkomt dubbele meldingen.
+Staat klaar (migratie `0003_matcher_digest.sql` + twee Edge Functions):
+
+- **`ingest_promotions(chain_id, items)`** – slaat aanbiedingen op in één vast formaat, koppelt aan de catalogus, rekent multikoop om naar prijs per stuk.
+- **`run_matcher()`** – koppelt lopende aanbiedingen aan actieve wensen, alleen bij winkels die de gebruiker volgt. Exact = zelfde product; "elk merk" = alle zoekwoorden in de titel, zonder uitsluitingen. Prijsgrens per kilo/liter/stuk; niet te controleren = `twijfel`. Klantenkaart- en app-acties gaan niet mee. Draait elke ochtend om 06:30 (pg_cron).
+- **Edge Function `ingest-promotions`** – voordeur voor elke bron (eigen ophaler, Apify, handmatig). Header `x-ingest-token`.
+- **Edge Function `send-digest`** – één mail per gebruiker met nieuwe matches; nooit dezelfde aanbieding twee keer. Zonder Resend-sleutel of met `?dry=1` alleen een proefweergave. Header `x-digest-token`.
+
+### Nog in te stellen (Supabase → Edge Functions → Secrets)
+
+| Secret | Waarde |
+| --- | --- |
+| `INGEST_TOKEN` | lange willekeurige tekst (wachtwoord voor de import) |
+| `DIGEST_TOKEN` | lange willekeurige tekst (wachtwoord voor de mail) |
+| `RESEND_API_KEY` | uit je Resend-account |
+| `RESEND_FROM` | bijv. `Seintje <seintje@jouwdomein.nl>` (domein eerst verifiëren in Resend) |
+
+### Voorbeeld import
+
+```bash
+curl -X POST https://ytopbcawvnkyiavtojtk.supabase.co/functions/v1/ingest-promotions \
+  -H "x-ingest-token: $INGEST_TOKEN" -H "Content-Type: application/json" \
+  -d '{"chain_id":"jumbo","promotions":[{"external_id":"wk50-123","product_external_id":"<jumbo-slug>",
+       "title":"Douwe Egberts Lungo Decaf","promo_text":"30% korting","promo_price":4.33,
+       "regular_price":6.19,"starts_on":"2026-12-09","ends_on":"2026-12-15"}]}'
+```
+
+### Nog open: de bron van de aanbiedingen
+
+Bewust nog niet gebouwd. Opties: een kant-en-klare dienst (Apify) die naar `ingest-promotions` stuurt, eigen ophalers van de openbare aanbiedingspagina's, of een afspraak met een databron. Zie het conceptdocument.
