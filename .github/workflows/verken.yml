@@ -1,0 +1,32 @@
+name: Verken aanbiedingenpagina's
+
+# Draait bij een wijziging aan de verkenner, of handmatig via de Actions-tab.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ingest/promotions/snapshot.py', '.github/workflows/verken.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.49.1 && python -m playwright install --with-deps chromium
+      - run: python ingest/promotions/snapshot.py /tmp/snapshots
+      - name: Bewaar in branch 'snapshots'
+        run: |
+          cd /tmp/snapshots
+          git init -q -b snapshots
+          git config user.name "seintje-bot"
+          git config user.email "bot@seintje.invalid"
+          git add -A
+          git commit -q -m "Snapshot $(date -u +%F_%H%M)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" snapshots
