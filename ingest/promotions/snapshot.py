@@ -17,7 +17,6 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 PAGES = {
     "jumbo-overzicht": "https://www.jumbo.com/aanbiedingen/nu",
-    "kruidvat-overzicht": "https://www.kruidvat.nl/aanbiedingen",
 }
 
 
@@ -43,7 +42,8 @@ def main():
         page = ctx.new_page()
         for name, url in PAGES.items():
             try:
-                resp = page.goto(url, wait_until="networkidle", timeout=60000)
+                resp = page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_timeout(5000)
                 # cookiebanner wegklikken als die er is
                 for label in ["Accepteren", "Alles accepteren", "Akkoord", "Accepteer"]:
                     btn = page.get_by_role("button", name=label)
@@ -67,8 +67,8 @@ def main():
         for i, href in enumerate(links[:3]):
             url = href if href.startswith("http") else "https://www.jumbo.com" + href
             try:
-                resp = page.goto(url, wait_until="networkidle", timeout=60000)
-                page.wait_for_timeout(2000)
+                resp = page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_timeout(4000)
                 html = save(f"jumbo-detail-{i}", page)
                 report[f"jumbo-detail-{i}"] = {"url": url, "status": resp.status if resp else None, "bytes": len(html)}
             except Exception as e:  # noqa: BLE001
