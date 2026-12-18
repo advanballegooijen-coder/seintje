@@ -17,11 +17,13 @@ export default function ChainPicker({ chains, selected }: { chains: Chain[]; sel
   const groups: [string, string][] = [
     ['supermarkt', 'Supermarkten'],
     ['drogist', 'Drogisterijen'],
+    ['lokaal', 'Lokale winkels'],
   ]
 
   return (
     <>
       {groups.map(([kind, title]) => (
+        chains.some((c) => c.kind === kind) && (
         <section key={kind}>
           <h2>{title}</h2>
           <div className="grid2">
@@ -48,6 +50,7 @@ export default function ChainPicker({ chains, selected }: { chains: Chain[]; sel
               })}
           </div>
         </section>
+        )
       ))}
     </>
   )

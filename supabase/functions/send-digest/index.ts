@@ -24,6 +24,8 @@ type Row = {
   regular_price: number | null
   ends_on: string | null
   source_url: string | null
+  source: string | null
+  spotter_label: string | null
 }
 
 const eur = (n: number) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(n)
@@ -52,6 +54,7 @@ function buildMail(rows: Row[]) {
       <tr><td style="padding:16px 0;border-top:1px solid #dde2d6">
         <div style="font-size:20px;font-weight:700;color:#1f3529">${esc(r.title)}</div>
         <div style="font-size:18px;color:#1f3529;margin-top:4px"><strong>${esc(r.chain_name)}</strong> · ${line(r)}</div>
+        ${r.spotter_label ? `<div style="font-size:16px;color:#4b5a51;margin-top:4px">${r.source === 'winkel' ? 'Van ' + esc(r.spotter_label) + ' zelf' : 'Gespot door ' + esc(r.spotter_label)}</div>` : ''}
         ${r.source_url ? `<div style="margin-top:6px"><a href="${esc(r.source_url)}" style="color:#1f3529;font-size:17px">Bekijk de aanbieding</a></div>` : ''}
       </td></tr>`,
     )

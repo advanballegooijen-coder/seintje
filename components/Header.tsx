@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-type Props = { active?: 'lijst' | 'winkels'; loggedIn: boolean }
+type Props = { active?: 'lijst' | 'winkels' | 'spot'; loggedIn: boolean; canSpot?: boolean }
 
 export function Logo() {
   return (
@@ -13,7 +13,7 @@ export function Logo() {
   )
 }
 
-export default function Header({ active, loggedIn }: Props) {
+export default function Header({ active, loggedIn, canSpot }: Props) {
   return (
     <header className="top">
       <Logo />
@@ -22,6 +22,9 @@ export default function Header({ active, loggedIn }: Props) {
           <>
             <Link href="/lijst" aria-current={active === 'lijst' ? 'page' : undefined}>Mijn lijst</Link>
             <Link href="/winkels" aria-current={active === 'winkels' ? 'page' : undefined}>Mijn winkels</Link>
+            {canSpot && (
+              <Link href="/spot" aria-current={active === 'spot' ? 'page' : undefined}>Spot een deal</Link>
+            )}
             <form action="/uitloggen" method="post">
               <button type="submit">Uitloggen</button>
             </form>
