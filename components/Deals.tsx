@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { CHAIN_NAMES, euro } from '@/lib/format'
 
@@ -10,6 +11,7 @@ export type Deal = {
   wish_label: string
   promotion_id: number
   chain_id: string
+  chain_name?: string
   title: string
   promo_text: string | null
   promo_price: number | null
@@ -70,7 +72,9 @@ function DealCard({ deal, onSaved }: { deal: Deal; onSaved: (delta: number) => v
   return (
     <article className="card wish">
       <div>
-        <span className="chip">{CHAIN_NAMES[deal.chain_id] ?? deal.chain_id}</span>
+        <Link href={`/winkel/${deal.chain_id}`} className="chip" style={{ textDecoration: 'none' }}>
+          {CHAIN_NAMES[deal.chain_id] ?? deal.chain_name ?? deal.chain_id}
+        </Link>
         {ends && <span className="muted small"> · t/m {ends}</span>}
       </div>
       <h3 className="wish-title">{deal.title}</h3>

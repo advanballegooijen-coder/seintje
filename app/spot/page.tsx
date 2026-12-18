@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import Header from '@/components/Header'
 import SpotClient from '@/components/SpotClient'
+import AddLocalStore from '@/components/AddLocalStore'
 import { getUser } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
@@ -58,6 +59,11 @@ export default async function Spot() {
         fixedChain={profile.role === 'ondernemer' ? profile.store_chain_id : null}
         recent={recent ?? []}
       />
+      {profile.role === 'beheerder' && (
+        <div style={{ marginTop: 24 }}>
+          <AddLocalStore />
+        </div>
+      )}
     </div>
   )
 }

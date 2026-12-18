@@ -12,5 +12,6 @@ export async function toggleChain(chainId: string, on: boolean) {
   if (error) return { error: 'Opslaan lukte niet' }
   revalidatePath('/winkels')
   revalidatePath('/lijst')
+  revalidatePath(`/winkel/${chainId}`)
   return { ok: true }
 }
