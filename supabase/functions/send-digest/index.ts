@@ -71,7 +71,7 @@ function buildMail(rows: Row[]) {
     </td></tr>
   </table></td></tr></table></body></html>`
   const text = `${name}, deze week ${n} ${n === 1 ? 'seintje' : 'seintjes'}:\n\n` +
-    rows.map((r) => `- ${r.title} – ${r.chain_name} – ${line(r).replace(/<[^>]+>/g, '')}`).join('\n') +
+    rows.map((r) => `- ${r.title} – ${r.chain_name} – ${line(r).replace(/<[^>]+>/g, '')}${r.spotter_label ? ` (${r.source === 'winkel' ? 'van ' + r.spotter_label + ' zelf' : 'gespot door ' + r.spotter_label})` : ''}`).join('\n') +
     `\n\nMijn lijst aanpassen: ${SITE}/lijst`
   return { subject, html, text }
 }
